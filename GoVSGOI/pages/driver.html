@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Driver Dashboard - GoVSGOI</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<header>
+    <h1>Driver Dashboard</h1>
+</header>
+<div class="container">
+    <p>Click below to share your live location with students.</p>
+    <button onclick="startSharing()">Share My Location</button>
+    <p id="status"></p>
+</div>
+
+<script>
+function startSharing() {
+    const status = document.getElementById("status");
+    if (!navigator.geolocation) {
+        alert("Geolocation is not supported by your browser.");
+        return;
+    }
+
+    navigator.geolocation.watchPosition(
+        (position) => {
+            const data = {
+                lat: position.coords.latitude,
+                lng: position.coords.longitude,
+                time: Date.now()
+            };
+            localStorage.setItem("govsgoi_driver_location", JSON.stringify(data));
+            status.innerHTML = `📍 Location shared<br>Lat: ${data.lat}<br>Lng: ${data.lng}`;
+        },
+        (err) => {
+            status.innerText = "Error: " + err.message;
+        },
+        { enableHighAccuracy: true, maximumAge: 0, timeout: 5000 }
+    );
+}
+</script>
+</body>
+</html>

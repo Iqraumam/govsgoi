@@ -1,0 +1,34 @@
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Track Your Bus</title>
+<style>
+body { font-family: Arial, Helvetica, sans-serif; padding:20px; background:#eef2f3; }
+.container { max-width:500px; margin:auto; background:white; padding:20px; border-radius:10px; box-shadow:0 0 10px rgba(0,0,0,0.1); }
+input, select { width:100%; padding:10px; margin:10px 0; border-radius:5px; border:1px solid #ccc; }
+button { width:100%; padding:10px; background:#28a745; color:white; border:none; border-radius:5px; cursor:pointer; }
+button:hover { background:#1e7e34; }
+</style>
+</head>
+<body>
+<div class="container">
+<h2>Track Your Bus</h2>
+<select id="busNo">
+<option value="">Select Bus Number</option>
+<option value="101">Bus 101</option>
+<option value="102">Bus 102</option>
+<option value="103">Bus 103</option>
+</select>
+<button onclick="trackNow()">Track Now</button>
+</div>
+
+<script>
+function trackNow() {
+let bus = document.getElementById('busNo').value;
+if(bus === ""){ alert("Please select a bus."); return; }
+window.location.href = "map.html?bus=" + bus;
+}
+</script>
+</body>
+</html>

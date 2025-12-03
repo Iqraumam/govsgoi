@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Driver Live Map – GoVSGOI</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+}
+
+#map {
+    height: 100vh;
+    width: 100%;
+}
+
+.topbar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 60px;
+    background: rgba(0, 78, 146, 0.85);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    z-index: 1000;
+    font-weight: 600;
+}
+
+.topbar span {
+    font-size: 16px;
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+    <span>GoVSGOI – Driver Live Location</span>
+    <span id="driverContact"></span>
+</div>
+
+<div id="map"></div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script>
+    // Get contact number from query string
+    const urlParams = new URLSearchParams(window.location.search);
+    const contact = urlParams.get('contact') || '';
+    document.getElementById('driverContact').textContent = contact;
+
+    // Initialize map
+    const map = L.map('map').setView([20.5937, 78.9629], 5); // center of India
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19
+    }).addTo(map);
+
+    let marker = null;
+
+    if (navigator.geolocation) {
+        navigator.geolocation.watchPosition(
+            (position) => {
+                const lat = position.coords.latitude;
+                const lon = position.coords.longitude;
+
+                if (!marker) {
+                    marker = L.marker([lat, lon]).addTo(map).bindPopup("You are here").openPopup();
+                } else {
+                    marker.setLatLng([lat, lon]);
+                }
+
+                map.setView([lat, lon], 16);
+
+                console.log("Driver Location:", lat, lon);
+            },
+            (error) => {
+                alert("Please enable GPS to share location.");
+            },
+            { enableHighAccuracy: true }
+        );
+    } else {
+        alert("Geolocation is not supported by your browser.");
+    }
+</script>
+
+</body>
+</html>

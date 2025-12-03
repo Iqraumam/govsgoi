@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Track Your Bus</title>
+
+<!-- Leaflet CSS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+
+<style>
+    body {
+        font-family: Poppins, sans-serif;
+        margin: 0;
+        background: #eef2f3;
+        padding: 20px;
+    }
+
+    .container {
+        max-width: 480px;
+        margin: auto;
+        background: #fff;
+        padding: 25px;
+        border-radius: 14px;
+        box-shadow: 0 4px 18px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    input {
+        width: 100%;
+        padding: 12px;
+        margin-top: 10px;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+    }
+
+    button {
+        width: 100%;
+        padding: 12px;
+        margin-top: 15px;
+        background: #007bff;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background: #005fcc;
+    }
+
+    .status-box {
+        margin-top: 20px;
+        padding: 15px;
+        background: #f3f8ff;
+        border: 1px solid #dce7ff;
+        border-radius: 10px;
+        display: none;
+    }
+
+    #eta { font-size: 18px; font-weight: bold; }
+    #status { margin-top: 8px; }
+
+    #map {
+        width: 100%;
+        height: 300px;
+        margin-top: 20px;
+        border-radius: 12px;
+        display: none;
+    }
+    .notify-box {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: #ffffffee;
+    padding: 15px 20px;
+    border-radius: 12px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+    font-family: 'Poppins', sans-serif;
+    font-size: 15px;
+    display: none;
+    animation: fadeIn 0.4s ease-in-out;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .notify-approaching { border-left: 6px solid #ff9900; }
+  .notify-arrived { border-left: 6px solid #28a745; }
+  .notify-far { border-left: 6px solid #007bff; }
+</style>
+</head>
+<body>
+    <div id="notify" class="notify-box"></div>
+    <audio id="alertSound">
+        <source src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg" type="audio/ogg">
+      </audio>
+      
+<div class="container">
+    <h2>🚌 Track Your Bus</h2>
+
+    <input type="text" id="busNumber" placeholder="Enter Bus Number">
+
+    <button onclick="trackBus()">Track Bus</button>
+
+    <div id="statusBox" class="status-box">
+        <div id="eta"></div>
+        <div id="status"></div>
+    </div>
+
+    <div id="map"></div>
+</div>
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script>
+
+    // notification box
+    const notifyBox = document.getElementById("notify");
+    const alertSound = document.getElementById("alertSound");
+    
+    // show notification function
+    function showNotification(message, type) {
+        notifyBox.innerHTML = message;
+        notifyBox.className = "notify-box " + type;
+        notifyBox.style.display = "block";
+    
+        alertSound.play();
+    
+        // hide after 5 seconds
+        setTimeout(() => {
+            notifyBox.style.display = "none";
+        }, 5000);
+    }
+    
+    // browser notification (optional)
+    function askNotificationPermission() {
+        if (Notification.permission !== "granted") {
+            Notification.requestPermission();
+        }
+    }
+    
+    function sendBrowserNotification(msg) {
+        if (Notification.permission === "granted") {
+            new Notification("GoVSGOI", { body: msg, icon: "../assets/images/bus.png" });
+        }
+    }
+    
+    
+    // ------- DISTANCE FUNCTION -------- 
+    function calculateDistance(lat1, lon1, lat2, lon2) {
+        let R = 6371e3; 
+        let φ1 = lat1 * Math.PI/180;
+        let φ2 = lat2 * Math.PI/180;
+        let Δφ = (lat2-lat1) * Math.PI/180;
+        let Δλ = (lon2-lon1) * Math.PI/180;
+    
+        let a = Math.sin(Δφ/2) * Math.sin(Δφ/2) +
+                Math.cos(φ1) * Math.cos(φ2) *
+                Math.sin(Δλ/2) * Math.sin(Δλ/2);
+    
+        let c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    
+        return R * c; // meters
+    }
+    
+    
+    // ---------- NOTIFICATION CONDITIONS ------------
+    function checkBusStatus(busLat, busLng, stopLat, stopLng) {
+    
+        let distance = calculateDistance(busLat, busLng, stopLat, stopLng);
+    
+        if (distance < 100) {
+            showNotification("🟢 Bus Has Arrived At Your Stop!", "notify-arrived");
+            sendBrowserNotification("Bus Has Arrived!");
+        }
+        else if (distance < 500) {
+            showNotification("🟠 Bus is Approaching… < 500 meters", "notify-approaching");
+            sendBrowserNotification("Bus is approaching your stop");
+        }
+        else {
+            let eta = Math.round(distance / 150); 
+            showNotification(`🔵 Bus is far — ETA: ${eta} min`, "notify-far");
+        }
+    }
+    
+    askNotificationPermission();
+    
+    </script>
+    
+<script>
+let map;
+let marker;
+
+function loadMap(lat, lng) {
+    document.getElementById("map").style.display = "block";
+
+    if (!map) {
+        map = L.map('map').setView([lat, lng], 15);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19
+        }).addTo(map);
+    }
+
+    if (marker) {
+        map.removeLayer(marker);
+    }
+
+    marker = L.marker([lat, lng]).addTo(map).bindPopup("Bus Location").openPopup();
+}
+
+function trackBus() {
+    let busNo = document.getElementById("busNumber").value.trim();
+
+    if (busNo === "") {
+        alert("Please enter your bus number.");
+        return;
+    }
+
+    document.getElementById("statusBox").style.display = "block";
+
+    // Random ETA for demo
+    let mins = Math.floor(Math.random() * 12) + 3;
+
+    let statusText = "";
+    if (mins <= 4) statusText = "🚍 Your bus is arriving soon!";
+    else if (mins <= 8) statusText = "🟡 Your bus is on the way.";
+    else statusText = "🔵 Your bus is far but moving.";
+
+    document.getElementById("eta").innerHTML = `⏳ ETA: <b>${mins} minutes</b>`;
+    document.getElementById("status").innerHTML = statusText;
+
+    // Demo bus location
+    let demoLat = 28.6139 + (Math.random() * 0.02 - 0.01);
+    let demoLng = 77.2090 + (Math.random() * 0.02 - 0.01);
+
+    loadMap(demoLat, demoLng);
+}
+</script>
+
+</body>
+</html>

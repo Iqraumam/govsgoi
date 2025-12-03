@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GoVSGOI Login</title>
+
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            background: linear-gradient(135deg, #003e7e, #0076ff);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            color: white;
+        }
+        .login-btn {
+    display: block;
+    width: 100%;
+    padding: 12px 15px;
+    margin-bottom: 12px;
+    background: #ffffff;
+    color: #003e7e;
+    font-weight: 600;
+    font-size: 16px;
+    border-radius: 10px;
+    text-decoration: none;
+    text-align: center;
+    cursor: pointer;
+    transition: 0.3s;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+
+.login-btn:hover {
+    background: #e4eaff;
+    transform: translateY(-3px);
+}
+
+        .login-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(14px);
+            padding: 40px 50px;
+            width: 350px;
+            text-align: center;
+            border-radius: 18px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.25);
+            animation: fadeSlide 0.8s ease-out forwards;
+        }
+
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            margin-bottom: 0;
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        .tagline {
+            font-size: 14px;
+            margin-bottom: 25px;
+            opacity: 0.9;
+        }
+
+        h2 {
+            font-size: 22px;
+            margin-bottom: 25px;
+        }
+
+        .login-buttons button {
+            width: 100%;
+            padding: 12px 15px;
+            margin-bottom: 12px;
+            background: #ffffff;
+            border: none;
+            color: #003e7e;
+            font-weight: 600;
+            font-size: 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .login-buttons button:hover {
+            background: #e4eaff;
+            transform: translateY(-3px);
+        }
+
+        /* Subtle animation for top branding */
+        h1, .tagline {
+            animation: fadeIn 1.2s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+
+</head>
+<body>
+
+<div class="login-container">
+    <h1>GoVSGOI</h1>
+    <p class="tagline">Connecting You to Every Stop</p>
+
+    <h2>Select Login Type</h2>
+
+    <div class="login-buttons">
+      <a href="student-login.html" class="login-btn">Student Login</a>
+      
+      <a href="driver-login.html" class="login-btn">Driver Login</a>
+      <a href="faculty-login.html" class="login-btn">Faculty Login</a>
+    </div>
+</div>
+
+<script src="../assets/js/app.js"></script>
+</body>
+</html>
